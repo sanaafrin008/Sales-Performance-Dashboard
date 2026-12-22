@@ -13,6 +13,7 @@ The dashboard provides a consolidated view of sales, orders, unique customers, a
 - Compare profit across product categories.
 - Explore monthly sales movement.
 - Filter report visuals by region and order-date range.
+- Build a data model with dimension tables, relationships and DAX measures.
 
 
 ## Dataset Source
@@ -36,13 +37,42 @@ This dataset is used for educational purposes and Power BI dashboard development
 ## Tools
 - Microsoft Power BI Desktop
 - Power Query Editor
+- Power BI Model View and DAX
 
 ## Data preparation
 1. Inspected the imported dataset and its columns.
 2. Set appropriate data types for date, numeric, and text fields.
-3. Created a `Shipping Days` column from the difference between Ship Date and Order Date.
-4. Renamed the imported query to `Superstore`.
-5. Applied changes using **Close & Apply**.
+3. Removed duplicate rows (none were found; all 9,994 rows retained).
+4. Trimmed extra spaces in text columns (Customer Name, City, State, Region, Category, Sub-Category, Product Name).
+5. Created a `Shipping Days` column from the difference between Ship Date and Order Date.
+6. Renamed the imported query to `Superstore`.
+7. Applied changes using **Close & Apply**.
+
+## Data model
+The cleaned `Superstore` table is the fact table. Four dimension tables were created from it with DAX calculated tables.
+
+| Table | Type | Description |
+|---|---|---|
+| Superstore | Fact | Transaction-level sales, quantity, discount and profit |
+| DimCustomer | Dimension | Customer ID and Customer Name |
+| DimProduct | Dimension | Product ID, Product Name, Category and Sub-Category |
+| DimLocation | Dimension | Postal Code, City, State, Region and Country (reference table) |
+| DimDate | Dimension | Continuous calendar from the first to the last order date |
+
+**Relationships** (many-to-one, single direction):
+- `Superstore[Customer ID]` → `DimCustomer[Customer ID]`
+- `Superstore[Product ID]` → `DimProduct[Product ID]`
+- `Superstore[Order Date]` → `DimDate[Date]`
+
+`DimLocation` is not related to the fact table because Postal Code is not unique (for example, 92024 appears for both San Diego and Encinitas).
+
+**DAX measures**
+```DAX
+Total Sales     = SUM('Superstore'[Sales])
+Total Profit    = SUM('Superstore'[Profit])
+Total Orders    = DISTINCTCOUNT('Superstore'[Order ID])
+Total Customers = DISTINCTCOUNT('Superstore'[Customer ID])
+```
 
 ## Dashboard contents
 
@@ -66,7 +96,7 @@ This dataset is used for educational purposes and Power BI dashboard development
 1. Open Microsoft Power BI Desktop.
 2. Clone or download this repository.
 3. Open `PowerBI/Sales_Performance_Dashboard.pbix`.
-4. If prompted, reconnect the source dataset.
+4. If prompted, point the `Superstore` query to `Dataset/Sample - Superstore.csv` (Power Query: Data source settings).
 5. Use the Region and Order Date slicers to explore the dashboard.
 
 ## Suggested repository structure
